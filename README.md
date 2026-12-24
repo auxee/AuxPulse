@@ -1,10 +1,6 @@
 # AuxPulse
 
-AuxPulse is a Dalamud plugin for FINAL FANTASY XIV that drives your own adult toys through [Intiface Central](https://intiface.com/central/). Chat lines, emotes and Slappy & Grabby actions can trigger vibration patterns, and a paired partner can control intensity through a remote window while you keep the limits.
-
-**18+ only.** The plugin asks you to confirm you are an adult before it does anything.
-
-Source: [github.com/auxee/AuxPulse](https://github.com/auxee/AuxPulse). Release zips: [Releases](https://github.com/auxee/AuxPulse/releases).
+AuxPulse is a Dalamud plugin that drives your own adult toys through [Intiface Central](https://intiface.com/central/). Chat lines, emotes and Slappy & Grabby actions can trigger vibration patterns, and a paired partner can control intensity through a remote window while you keep the limits.
 
 ## Installation
 
@@ -51,17 +47,6 @@ Intiface Central accepts one client at a time. If you also use Slappy & Grabby w
 | `/auxpulse remote` | Open the partner remote |
 | `/auxpulse status` | Print the current state in chat |
 
-## Building
-
-You need the .NET 10 SDK and the Dalamud dev files (set `DALAMUD_HOME` if they are not in the default place).
-
-```
-dotnet build AuxPulse.sln -c Release
-dotnet test AuxPulse.Tests -c Release
-```
-
-The plugin zip ends up in `AuxPulse/bin/x64/Release/AuxPulse/latest.zip`. To try it, add the folder with `AuxPulse.dll` as a dev plugin location in Dalamud.
-
 ## Partner remote relay
 
 The relay lives in `relay/`. It is a small Bun + TypeScript server with no runtime dependencies. Both sides need the same `wss://` relay address (plain `ws://` is only accepted for a relay on the same PC, for testing).
@@ -83,38 +68,6 @@ Relay rules:
 
 Every message carries a protocol version, a session id, a rising sequence number and a send time. The host ignores messages from another session and repeated or older sequence numbers, and keeps only the latest control state. The send time is only used to spot delays: the host learns the gap between the partner's clock and its own from the fastest message of the session and drops a message that arrives more than 5 seconds later than that. A partner whose clock is hours off still works. The partner also never sends control more often than every 50 ms.
 
-### Running the relay
-
-You need [Bun](https://bun.sh) 1.5 or newer.
-
-```
-cd relay
-bun install
-bun test
-bun run typecheck
-bun run start
-```
-
-Settings (environment variables):
-
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `RELAY_HOST` | `127.0.0.1` | Address to listen on |
-| `RELAY_PORT` | `8787` | Port to listen on |
-| `RELAY_TLS_CERT`, `RELAY_TLS_KEY` | (none) | Certificate and key files for direct `wss://` |
-| `RELAY_TRUST_PROXY` | off | Behind a TLS proxy: take the address from the last `X-Forwarded-For` entry |
-| `RELAY_ALLOWED_ORIGINS` | (none) | Comma-separated browser origins that may connect |
-| `RELAY_CODE_TTL_SECONDS` | `300` | How long an unused code waits |
-| `RELAY_IDLE_SECONDS` | `60` | Idle limit for an approved session |
-| `RELAY_MAX_CONNECTIONS`, `RELAY_MAX_PER_IP`, `RELAY_MAX_ROOMS` | `500`, `8`, `200` | Limits |
-
-Two ways to serve `wss://`:
-
-- **Behind a proxy** (recommended): keep the relay on `127.0.0.1`, set `RELAY_TRUST_PROXY=1`, and let the proxy handle TLS. With Tailscale: `sudo tailscale serve --bg --https=443 http://127.0.0.1:8787` (devices on your tailnet only), or `sudo tailscale funnel --bg --https=443 http://127.0.0.1:8787` (public, needs Funnel turned on for the tailnet). The relay address is then `wss://<machine>.<tailnet>.ts.net/`.
-- **Direct TLS**: set `RELAY_HOST`, `RELAY_PORT`, `RELAY_TLS_CERT` and `RELAY_TLS_KEY`.
-
-`relay/auxpulse-relay.service` is a systemd unit for the proxy setup. Install it with `sudo cp relay/auxpulse-relay.service /etc/systemd/system/` and `sudo systemctl enable --now auxpulse-relay`.
-
 ### Testing with the plugin
 
 1. Start the relay on the PC that runs the game (`bun run start`), or use one behind a `wss://` proxy.
@@ -135,16 +88,3 @@ AuxPulse looks for an IPC function named `GrabbySlappy.Events.Poll` that takes t
 ```json
 { "events": [ { "seq": 42, "time": 1735689600000, "kind": "slap", "phase": "start", "actor": "Name@World", "target": "Name@World", "zone": "..." } ] }
 ```
-
-AuxPulse polls it four times a second, skips the history it finds on the first poll, and only reacts to actions done by you or to you.
-
-## Known limits
-
-- Not yet tested in game. Still to check by hand:
-  - the emote hook signature on the current game version
-  - chat triggers
-  - a real Intiface Central with real toys, including a linear (stroke) toy
-  - the stop key
-  - the stops on loading screens and logout
-- The partner remote and relay have not been tried in game yet.
-- Buttplug 5.1.1 brings its own copy of Newtonsoft.Json. It has not been checked yet whether that clashes with the copy Dalamud loads.
