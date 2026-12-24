@@ -26,7 +26,7 @@ public sealed class PartnerRemote
     public StatusBody? LastStatus { get; private set; }
     public DateTime LastStatusAt { get; private set; } = DateTime.MinValue;
 
-    public double Level { get; set; } = 0.3;
+    public double Level { get; set; }
     public PatternKind? Pattern { get; set; }
     public bool HoldMax { get; set; }
     public bool Takeover { get; set; }
@@ -59,7 +59,8 @@ public sealed class PartnerRemote
                 State = PartnerState.Active;
                 SessionId = envelope.Session;
                 Paused = false;
-                HoldMax = false;
+                Takeover = false;
+                Silence();
                 ApplyStatus(envelope.Status, now);
                 break;
             case RemoteMessageType.Status when State == PartnerState.Active && envelope.Session == SessionId:
@@ -111,6 +112,13 @@ public sealed class PartnerRemote
                 Paused = Paused,
             },
         };
+    }
+
+    public void Silence()
+    {
+        Level = 0;
+        Pattern = null;
+        HoldMax = false;
     }
 
     public RemoteEnvelope? Leave(DateTime now)

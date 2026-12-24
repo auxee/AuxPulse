@@ -39,6 +39,11 @@ public sealed class RemoteWindow : Window
         theme = null;
     }
 
+    public override void OnClose()
+    {
+        context.Remote.Partner.Silence();
+    }
+
     public override void Draw()
     {
         var now = DateTime.UtcNow;
@@ -196,8 +201,7 @@ public sealed class RemoteWindow : Window
         ImGui.SameLine();
         if (AuxWidgets.TextButton("Stop"))
         {
-            partner.Level = 0;
-            partner.Pattern = null;
+            partner.Silence();
         }
 
         if (status?.TakeoverAllowed == true)

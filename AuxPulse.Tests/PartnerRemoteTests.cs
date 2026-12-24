@@ -92,6 +92,35 @@ public class PartnerRemoteTests
     }
 
     [Fact]
+    public void NewSessionStartsSilent()
+    {
+        var partner = new PartnerRemote();
+        Assert.Equal(0, partner.Level);
+        partner.Level = 0.7;
+        partner.Pattern = PatternKind.Heartbeat;
+        partner.HoldMax = true;
+        partner.BuildJoin("ABC234", "Me", now);
+        partner.Apply(new RemoteEnvelope { Type = RemoteMessageType.Approved, Session = "s2" }, now);
+        var first = partner.NextControl(now)!.Control!;
+        Assert.Equal(0, first.Level);
+        Assert.Null(first.Pattern);
+        Assert.False(first.HoldMax);
+    }
+
+    [Fact]
+    public void SilenceDropsStrengthToZero()
+    {
+        var partner = Active();
+        partner.Level = 0.9;
+        partner.Pattern = PatternKind.Heartbeat;
+        Assert.NotNull(partner.NextControl(now));
+        partner.Silence();
+        var next = partner.NextControl(now + PartnerRemote.MinSendInterval)!.Control!;
+        Assert.Equal(0, next.Level);
+        Assert.Null(next.Pattern);
+    }
+
+    [Fact]
     public void PatternIsSent()
     {
         var partner = Active();
