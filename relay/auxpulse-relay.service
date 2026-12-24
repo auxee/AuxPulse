@@ -1,0 +1,24 @@
+[Unit]
+Description=AuxPulse partner relay
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openbot
+WorkingDirectory=/srv/projects/FFXIV plugins/AuxPulse/relay
+Environment=RELAY_HOST=127.0.0.1
+Environment=RELAY_PORT=8787
+Environment=RELAY_TRUST_PROXY=1
+ExecStart=/var/lib/openbot/.bun/bin/bun run src/server.ts
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

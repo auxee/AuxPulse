@@ -1,0 +1,16 @@
+{
+  "Author": "Auxie",
+  "Name": "AuxPulse",
+  "InternalName": "AuxPulse",
+  "Punchline": "Adult toy control with triggers and a partner remote. 18+ only.",
+  "Description": "Connects to Intiface Central to drive your own toys. Chat, emote and Slappy and Grabby actions can trigger patterns, and a paired partner can control intensity through a remote window while you keep a hard cap, a panic stop and a safeword. 18+ only.",
+  "RepoUrl": "https://github.com/auxee/AuxPulse",
+  "IconUrl": "https://raw.githubusercontent.com/auxee/AuxPulse/main/plugin_icon.png",
+  "ApplicableVersion": "any",
+  "Tags": [
+    "nsfw",
+    "toys",
+    "intiface",
+    "buttplug"
+  ]
+}
