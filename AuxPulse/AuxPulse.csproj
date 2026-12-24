@@ -3,7 +3,7 @@
     <PropertyGroup>
         <AssemblyName>AuxPulse</AssemblyName>
         <RootNamespace>AuxPulse</RootNamespace>
-        <Version>0.1.0.0</Version>
+        <Version>0.1.1.0</Version>
         <Description>Adult toy control through Intiface Central with chat, emote and Slappy and Grabby triggers plus partner remote control. 18+ only.</Description>
         <Authors>Auxie</Authors>
         <IsPackable>false</IsPackable>
