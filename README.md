@@ -2,6 +2,12 @@
 
 AuxPulse is a Dalamud plugin that drives your own adult toys through [Intiface Central](https://intiface.com/central/). Chat lines, emotes and Slappy & Grabby actions can trigger vibration patterns, and a paired partner can control intensity through a remote window while you keep the limits.
 
+## Preview
+
+<img src="images/main-page.png" width="440" alt="AuxPulse main window">
+
+<img src="images/partner-remote-drag-pad.png" width="620" alt="Partner remote and drag pad">
+
 ## Installation
 
 1. Open Dalamud's settings by typing `/xlsettings` in chat.
