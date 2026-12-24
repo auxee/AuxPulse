@@ -162,6 +162,15 @@ public sealed class RemoteWindow : Window
         }
 
         UiControls.Gap(6f);
+        if (AuxWidgets.TextButton("Open drag pad##auxPulseOpenPad", true))
+        {
+            context.OpenPad?.Invoke();
+        }
+
+        ImGui.SameLine();
+        AuxWidgets.Hint("Drag up for stronger, down for softer. Your partner sees your trail live on their screen.");
+
+        UiControls.Gap(6f);
         AuxWidgets.SectionLabel("Strength");
         var level = partner.Level;
         ImGui.SetNextItemWidth(-1f);

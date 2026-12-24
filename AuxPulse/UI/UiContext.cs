@@ -50,6 +50,8 @@ public sealed class UiContext
     public IPlayerState PlayerState { get; }
     public Action<string> Panic { get; }
     public Action? OpenRemote { get; set; }
+    public Action? OpenPad { get; set; }
+    public Action? OpenHostPad { get; set; }
 
     public void Save()
     {

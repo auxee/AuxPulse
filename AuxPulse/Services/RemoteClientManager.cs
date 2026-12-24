@@ -20,6 +20,7 @@ public enum RemoteRole
 public sealed class RemoteClientManager : IDisposable
 {
     public static readonly TimeSpan StatusInterval = TimeSpan.FromMilliseconds(500);
+    public static readonly TimeSpan PadStatusInterval = TimeSpan.FromMilliseconds(150);
 
     private readonly Configuration configuration;
     private readonly PulseController controller;
@@ -195,7 +196,7 @@ public sealed class RemoteClientManager : IDisposable
         }
         else if (Role == RemoteRole.Host && controller.Remote.State == HostSessionState.Active && now >= nextStatus)
         {
-            nextStatus = now + StatusInterval;
+            nextStatus = now + (controller.Remote.PartnerPadOpen ? PadStatusInterval : StatusInterval);
             var statusBody = controller.WithLock(guard => guard.BuildStatus(controller.PeakLevel, now, controller.PanicEngaged, link.DeviceCount));
             Send(new RemoteEnvelope { Type = RemoteMessageType.Status, Session = controller.Remote.SessionId, SentAtMs = RemoteCodec.ToUnixMs(now), Status = statusBody });
         }

@@ -88,4 +88,21 @@ public class RemoteProtocolTests
         Assert.Equal(32, first.Length);
         Assert.NotEqual(first, PairingCode.NewSessionId());
     }
+
+    [Fact]
+    public void PadPositionIsClampedOnArrival()
+    {
+        var back = RemoteCodec.Deserialize("{\"v\":1,\"type\":\"control\",\"control\":{\"level\":0.5,\"pad\":true,\"padX\":3.5,\"padDown\":true}}")!;
+        Assert.True(back.Control!.Pad);
+        Assert.Equal(1, back.Control.PadX!.Value, 6);
+        Assert.True(back.Control.PadDown);
+    }
+
+    [Fact]
+    public void OlderControlWithoutPadStillReads()
+    {
+        var back = RemoteCodec.Deserialize("{\"v\":1,\"type\":\"control\",\"control\":{\"level\":0.5}}")!;
+        Assert.Null(back.Control!.Pad);
+        Assert.Null(back.Control.PadX);
+    }
 }

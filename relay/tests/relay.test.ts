@@ -384,6 +384,13 @@ describe("message checks", () => {
     const fromPlugin = '{"v":1,"type":"control","session":"0123456789ABCDEF0123456789ABCDEF","seq":4,"sentAtMs":1798086816000,"control":{"level":0.5,"holdMax":false,"takeover":false,"paused":false}}';
     expect(parseMessage(fromPlugin).ok).toBe(true);
   });
+
+  test("drag pad fields pass and keep their types", () => {
+    const withPad = '{"v":1,"type":"control","session":"0123456789ABCDEF0123456789ABCDEF","seq":5,"sentAtMs":1798086816000,"control":{"level":0.7,"holdMax":false,"takeover":false,"paused":false,"pad":true,"padX":0.25,"padDown":true}}';
+    expect(parseMessage(withPad).ok).toBe(true);
+    expect(parseMessage(JSON.stringify({ v: 1, type: "control", control: { level: 0.5, pad: "yes" } })).ok).toBe(false);
+    expect(parseMessage(JSON.stringify({ v: 1, type: "control", control: { level: 0.5, padX: "left" } })).ok).toBe(false);
+  });
 });
 
 describe("limits", () => {

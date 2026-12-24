@@ -212,6 +212,15 @@ public sealed partial class MainWindow
                     context.Panic("Safeword");
                 }
 
+                if (Controller.Remote.PartnerPadOpen)
+                {
+                    UiControls.Muted($"{host.PartnerName} is using the drag pad.");
+                    if (AuxWidgets.TextButton("Show their drag pad"))
+                    {
+                        context.OpenHostPad?.Invoke();
+                    }
+                }
+
                 break;
         }
 

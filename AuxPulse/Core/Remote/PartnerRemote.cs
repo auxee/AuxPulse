@@ -31,6 +31,9 @@ public sealed class PartnerRemote
     public bool HoldMax { get; set; }
     public bool Takeover { get; set; }
     public bool Paused { get; set; }
+    public bool PadOpen { get; set; }
+    public double PadX { get; set; } = 0.5;
+    public bool PadDown { get; set; }
 
     public RemoteEnvelope BuildJoin(string code, string name, DateTime now)
     {
@@ -88,7 +91,7 @@ public sealed class PartnerRemote
             return null;
         }
 
-        var signature = $"{Level:0.000}|{Pattern}|{HoldMax}|{Takeover}|{Paused}";
+        var signature = $"{Level:0.000}|{Pattern}|{HoldMax}|{Takeover}|{Paused}|{PadOpen}|{PadX:0.000}|{PadDown}";
         var sinceLast = now - lastSentAt;
         if (sinceLast < MinSendInterval || (signature == lastSentSignature && sinceLast < HeartbeatInterval))
         {
@@ -110,6 +113,9 @@ public sealed class PartnerRemote
                 HoldMax = HoldMax,
                 Takeover = Takeover,
                 Paused = Paused,
+                Pad = PadOpen ? true : null,
+                PadX = PadOpen ? Levels.Clamp01(PadX) : null,
+                PadDown = PadOpen ? PadDown : null,
             },
         };
     }
@@ -119,6 +125,7 @@ public sealed class PartnerRemote
         Level = 0;
         Pattern = null;
         HoldMax = false;
+        PadDown = false;
     }
 
     public RemoteEnvelope? Leave(DateTime now)

@@ -63,6 +63,9 @@ const CONTROL_FIELDS: Record<string, "number" | "boolean" | "pattern"> = {
   holdMax: "boolean",
   takeover: "boolean",
   paused: "boolean",
+  pad: "boolean",
+  padX: "number",
+  padDown: "boolean",
 };
 
 const STATUS_FIELDS: Record<string, "number" | "boolean"> = {

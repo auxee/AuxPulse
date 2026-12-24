@@ -28,6 +28,9 @@ public sealed class ControlBody
     public bool HoldMax { get; set; }
     public bool Takeover { get; set; }
     public bool Paused { get; set; }
+    public bool? Pad { get; set; }
+    public double? PadX { get; set; }
+    public bool? PadDown { get; set; }
 }
 
 public sealed class StatusBody
@@ -102,6 +105,10 @@ public static class RemoteCodec
             if (envelope.Control is { } control)
             {
                 control.Level = Levels.Clamp01(control.Level);
+                if (control.PadX is { } padX)
+                {
+                    control.PadX = Levels.Clamp01(padX);
+                }
                 if (control.Pattern is { } pattern && !Enum.IsDefined(pattern))
                 {
                     control.Pattern = null;

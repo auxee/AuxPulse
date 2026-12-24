@@ -35,6 +35,8 @@ public enum ControlResult
 
 public sealed record RemoteDesire(double Level, bool Takeover, bool HoldMax, PatternKind? Pattern);
 
+public sealed record PadSnapshot(double X, double Level, bool Down, bool Live);
+
 public sealed class HostSessionGuard
 {
     public static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(5);
@@ -68,6 +70,19 @@ public sealed class HostSessionGuard
     public bool IsBlocked(DateTime now) => now < BlockedUntil;
 
     public bool PartnerHasControl(DateTime now) => Desire(now) is not null;
+
+    public bool PartnerPadOpen => State == HostSessionState.Active && latest?.Pad == true;
+
+    public PadSnapshot? Pad(DateTime now)
+    {
+        if (!PartnerPadOpen || latest is null)
+        {
+            return null;
+        }
+
+        var desire = Desire(now);
+        return new PadSnapshot(Levels.Clamp01(latest.PadX ?? 0.5), Levels.Clamp01(latest.Level), latest.PadDown == true, desire is not null);
+    }
 
     public string? IssueCode(DateTime now)
     {

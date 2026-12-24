@@ -42,7 +42,10 @@ public sealed class Plugin : IDalamudPlugin
     private readonly RemoteClientManager remote;
     private readonly MainWindow mainWindow;
     private readonly RemoteWindow remoteWindow;
+    private readonly PartnerPadWindow partnerPadWindow;
+    private readonly HostPadWindow hostPadWindow;
     private bool panicKeyWasDown;
+    private bool partnerPadWasOpen;
 
     public Plugin()
     {
@@ -60,9 +63,15 @@ public sealed class Plugin : IDalamudPlugin
         var context = new UiContext(configuration, controller, link, loop, remote, emotes, slappy, activity, DataManager, PlayerState, Panic);
         mainWindow = new MainWindow(context);
         remoteWindow = new RemoteWindow(context);
+        partnerPadWindow = new PartnerPadWindow(context);
+        hostPadWindow = new HostPadWindow(context);
         context.OpenRemote = () => remoteWindow.IsOpen = true;
+        context.OpenPad = () => partnerPadWindow.IsOpen = true;
+        context.OpenHostPad = () => hostPadWindow.IsOpen = true;
         windowSystem.AddWindow(mainWindow);
         windowSystem.AddWindow(remoteWindow);
+        windowSystem.AddWindow(partnerPadWindow);
+        windowSystem.AddWindow(hostPadWindow);
 
         Framework.Update += OnFrameworkUpdate;
         ClientState.Logout += OnLogout;
@@ -101,6 +110,22 @@ public sealed class Plugin : IDalamudPlugin
         CheckPanicKey(now);
         slappy.Update(now);
         remote.Update(now);
+        FollowPartnerPad();
+    }
+
+    private void FollowPartnerPad()
+    {
+        var open = remote.Role == RemoteRole.Host && controller.Remote.PartnerPadOpen;
+        if (open && !partnerPadWasOpen)
+        {
+            hostPadWindow.IsOpen = true;
+        }
+        else if (!open && partnerPadWasOpen)
+        {
+            hostPadWindow.IsOpen = false;
+        }
+
+        partnerPadWasOpen = open;
     }
 
     private string? GameBlock()

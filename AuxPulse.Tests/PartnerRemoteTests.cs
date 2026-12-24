@@ -127,4 +127,44 @@ public class PartnerRemoteTests
         partner.Pattern = PatternKind.Heartbeat;
         Assert.Equal(PatternKind.Heartbeat, partner.NextControl(now)!.Control!.Pattern);
     }
+
+    [Fact]
+    public void PadFieldsAreOnlySentWhilePadIsOpen()
+    {
+        var partner = Active();
+        var closed = partner.NextControl(now)!;
+        Assert.Null(closed.Control!.Pad);
+        Assert.Null(closed.Control.PadX);
+        Assert.DoesNotContain("pad", RemoteCodec.Serialize(closed));
+
+        partner.PadOpen = true;
+        partner.PadX = 0.25;
+        partner.PadDown = true;
+        var open = partner.NextControl(now + PartnerRemote.MinSendInterval)!.Control!;
+        Assert.True(open.Pad);
+        Assert.Equal(0.25, open.PadX!.Value, 6);
+        Assert.True(open.PadDown);
+    }
+
+    [Fact]
+    public void PadMovementIsSentAsAChange()
+    {
+        var partner = Active();
+        partner.PadOpen = true;
+        Assert.NotNull(partner.NextControl(now));
+        partner.PadX = 0.9;
+        Assert.NotNull(partner.NextControl(now + PartnerRemote.MinSendInterval));
+    }
+
+    [Fact]
+    public void SilenceLiftsTheFinger()
+    {
+        var partner = Active();
+        partner.PadOpen = true;
+        partner.PadDown = true;
+        partner.Level = 0.5;
+        partner.Silence();
+        Assert.False(partner.PadDown);
+        Assert.Equal(0, partner.Level);
+    }
 }

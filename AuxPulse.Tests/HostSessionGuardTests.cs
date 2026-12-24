@@ -290,4 +290,45 @@ public class HostSessionGuardTests
         Assert.Equal(2, status.ToyCount);
         Assert.Equal(RemoteCodec.ToUnixMs(guard.SessionExpiresAt), status.ExpiresAtMs);
     }
+
+    [Fact]
+    public void PadIsSeenOnlyWhileThePartnerHasItOpen()
+    {
+        Approved();
+        Assert.Equal(ControlResult.Accepted, Control(1, new ControlBody { Level = 0.3 }, now));
+        Assert.False(guard.PartnerPadOpen);
+        Assert.Null(guard.Pad(now));
+
+        Assert.Equal(ControlResult.Accepted, Control(2, new ControlBody { Level = 0.9, Pad = true, PadX = 0.2, PadDown = true }, now));
+        Assert.True(guard.PartnerPadOpen);
+        var pad = guard.Pad(now)!;
+        Assert.Equal(0.2, pad.X, 6);
+        Assert.Equal(0.9, pad.Level, 6);
+        Assert.True(pad.Down);
+        Assert.True(pad.Live);
+        Assert.Equal(0.6, guard.Desire(now)!.Level, 6);
+
+        Assert.Equal(ControlResult.Accepted, Control(3, new ControlBody { Level = 0.1 }, now));
+        Assert.False(guard.PartnerPadOpen);
+    }
+
+    [Fact]
+    public void PadGoesQuietWhenTheSignalStops()
+    {
+        Approved();
+        Control(1, new ControlBody { Level = 0.5, Pad = true, PadX = 0.5 }, now);
+        var pad = guard.Pad(now.AddMilliseconds(settings.DeadManMs + 50))!;
+        Assert.False(pad.Live);
+        Assert.True(guard.PartnerPadOpen);
+    }
+
+    [Fact]
+    public void PadClosesWhenTheSessionEnds()
+    {
+        Approved();
+        Control(1, new ControlBody { Level = 0.5, Pad = true }, now);
+        guard.End("Done");
+        Assert.False(guard.PartnerPadOpen);
+        Assert.Null(guard.Pad(now));
+    }
 }
